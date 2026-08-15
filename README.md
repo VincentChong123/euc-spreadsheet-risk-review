@@ -8,7 +8,7 @@ This repository serves as the **Second Line of Defense (2LoD)** governance layer
 
 To enforce strict Separation of Duties (SoD) between Engineering and Risk Management:
 1. **The 2LoD Governance Repo (This Repo):** Contains the audit matrices, risk assessments, and policies.
-2. **The 1LoD Engineering Repo (The Submodule):** Contains the actual API gateway and AI service code. 
+2. **The 1LoD Engineering Repo (The Submodule):** Contains the actual API gateway and AI service code.
 
 The engineering codebase is linked here as a **Git Submodule** (`euc-spreadsheet-uplift/`). This ensures that risk reviews are cryptographically locked to a specific, immutable version of the engineering code without forcing risk officers to commit paperwork into the production codebase.
 
