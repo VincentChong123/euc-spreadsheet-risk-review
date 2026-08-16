@@ -1,21 +1,23 @@
-# EUC Spreadsheet Risk Review (2LoD)
+# EUC Spreadsheet Uplift - 1LoD Technical Control Assessment
 
 > **Data Governance & Control Framework for AI-Driven EUCs**
 
-This repository serves as the **Second Line of Defense (2LoD)** governance layer for auditing AI-enabled spreadsheet operations. It evaluates the engineering implementation of a "Governed AI Assistant" against **BCBS 239** principles and standard End-User Computing (EUC) risk controls (PII egress, data lineage, and schema drift).
+This document assesses the technical controls implemented in this PoC from a 1LoD engineering perspective. The goal is to prepare the system for independent challenge and governance review by a 2LoD Risk Management function.
 
-## Why this Architecture? (Separation of Duties)
+It evaluates the engineering implementation of a "Governed AI Assistant" against **BCBS 239** principles and standard End-User Computing (EUC) risk controls (PII egress, data lineage, and schema drift).
 
-To enforce strict Separation of Duties (SoD) between Engineering and Risk Management:
-1. **The 2LoD Governance Repo (This Repo):** Contains the audit matrices, risk assessments, and policies.
-2. **The 1LoD Engineering Repo (The Submodule):** Contains the actual API gateway and AI service code.
+## Architecture & Separation of Duties (SoD)
 
-The engineering codebase is linked here as a **Git Submodule** (`euc-spreadsheet-uplift/`). This ensures that risk reviews are cryptographically locked to a specific, immutable version of the engineering code without forcing risk officers to commit paperwork into the production codebase.
+To facilitate strict Separation of Duties (SoD) between Engineering and Risk Management:
+1. **The 1LoD Assessment (This Repo):** Contains the technical control matrices and self-assessments detailing how the engineering solution addresses risk requirements.
+2. **The Engineering Implementation (The Submodule):** Contains the actual API gateway and AI service code.
+
+The engineering codebase is linked here as a **Git Submodule** (`euc-spreadsheet-uplift/`). This ensures that the technical assessment is locked to a specific, immutable version of the engineering code, providing clear evidence for a subsequent 2LoD independent challenge.
 
 ## Key Documents
 
-*   📋 **[EUC & BCBS 239 Control Matrix](EUC_BCBS239_Control_Matrix.md)** — The primary audit document detailing the control status of data schemas, AI guardrails, PII redaction, and execution paths. Contains direct line-of-code evidence mapping.
-*   📁 **`euc-spreadsheet-uplift/`** — The engineering submodule containing the underlying Google Sheets UI, API Gateway, and AI Service being audited.
+*   📋 **[EUC & BCBS 239 1LoD Technical Control Matrix](EUC_BCBS239_Control_Matrix.md)** — The primary 1LoD self-assessment document detailing the control status of data schemas, AI guardrails, PII redaction, and execution paths. Contains direct line-of-code evidence mapping for 2LoD review.
+*   📁 **`euc-spreadsheet-uplift/`** — The engineering submodule containing the underlying Google Sheets UI, API Gateway, and AI Service.
 
 ---
 *Prepared by: Vincent Chong*
