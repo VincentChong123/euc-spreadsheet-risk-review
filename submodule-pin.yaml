@@ -1,0 +1,18 @@
+# Single source of truth for the pinned engineering submodule.
+#
+# This is a LOCK FILE. The tag, commit, and the exact GitHub URL below are what
+# README.md, EUC_risk_management_report.md, and tools/sync-submodule-pin.sh all
+# agree on. The hook cross-checks the `commit` here against the commit the git
+# submodule actually points to and refuses to commit on any mismatch.
+#
+# To bump: either
+#   (a) run  tools/sync-submodule-pin.sh <tag>   (moves the submodule + rewrites this file), or
+#   (b) edit `tag`, `commit`, and `url` here (paste the URL straight from github.com,
+#       hash included), then `git add euc-spreadsheet-uplift` at that commit and run the hook.
+
+submodule: euc-spreadsheet-uplift
+repo: https://github.com/VincentChong123/euc-spreadsheet-uplift
+git_tagged_ver: v1.2.1
+git_tagged_ver_commit_hash: b9fdc90d0432fe09c1a0cbb8f0fd2bc6e54abaee
+# Exact link copied from github.com (Tree view at the pinned commit):
+git_tagged_ver_url: https://github.com/VincentChong123/euc-spreadsheet-uplift/tree/b9fdc90d0432fe09c1a0cbb8f0fd2bc6e54abaee

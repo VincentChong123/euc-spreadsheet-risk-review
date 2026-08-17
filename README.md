@@ -19,5 +19,17 @@ The engineering codebase is linked here as a **Git Submodule** (`euc-spreadsheet
 *   📋 **[EUC 1LoD Technical Control Matrix](EUC_risk_management_report.md)** — The primary 1LoD self-assessment document detailing the control status of data schemas, AI guardrails, PII redaction, and execution paths. Contains direct line-of-code evidence mapping for 2LoD review.
 *   📁 **`euc-spreadsheet-uplift/`** — The engineering submodule containing the underlying Google Sheets UI, API Gateway, and AI Service.
 
+[Version being reviewed][git_tagged_ver] [Commit hash][git_tagged_ver_hash]
+
+[github url][git_tagged_ver_url]
+
 ---
 *Prepared by: Vincent Chong*
+
+[pinned-version]: https://github.com/VincentChong123/euc-spreadsheet-uplift/tree/b9fdc90d0432fe09c1a0cbb8f0fd2bc6e54abaee
+
+[git_tagged_ver]: v1.2.1
+
+[git_tagged_ver_hash]: b9fdc90
+
+[git_tagged_ver_url]: https://github.com/VincentChong123/euc-spreadsheet-uplift/tree/b9fdc90d0432fe09c1a0cbb8f0fd2bc6e54abaee
