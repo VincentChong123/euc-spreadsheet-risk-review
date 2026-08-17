@@ -1,8 +1,8 @@
-# EUC Governance Self-Review: "Governed AI Assistant" (doc-micro-access-ctr)
+# EUC Governance Self-Review: "Governed AI Assistant" (euc-spreadsheet-uplift)
 
 **From:** Self-review draft
 **Date:** July 30, 2026
-**Subject:** Governance self-review of the `doc-micro-access-ctr` proof-of-concept (EUC control-pattern uplift)
+**Subject:** Governance self-review of the `euc-spreadsheet-uplift` proof-of-concept (EUC control-pattern uplift)
 
 > *Illustrative draft. This is a self-review of a personal proof-of-concept. The controls were originally built from engineering instinct (immutability, provenance, bounded change). It is not an official second-line audit.*
 
@@ -10,36 +10,11 @@
 
 ## Executive Summary (1-Minute Read)
 
-The `doc-micro-access-ctr` proof-of-concept lets financial users delegate tasks from Google Sheets to a governed microservice backend, with the prompt authored in the cell note and every run written to an append-only audit record. It is a **control-pattern uplift** approach to EUC risk: keep the familiar grid, move the risk surface behind a governed gateway, and keep the records migration-ready.
-
-
+The `euc-spreadsheet-uplift` proof-of-concept lets financial users delegate tasks from Google Sheets to a governed microservice backend, with the prompt authored in the cell note and every run written to an append-only audit record. It is a **control-pattern uplift** approach to EUC risk: keep the familiar grid, move the risk surface behind a governed gateway, and keep the records migration-ready.
 
 ---
 
-## 1. Identifying the EUC
-The project identifies Google Sheets as the critical EUC frontend. Rather than migrating users to an unfamiliar platform (which often triggers resistance and shadow IT), it keeps the spreadsheet as the UI and shifts processing to a governed backend, bridging informal EUCs and governed IT.
-
-## 2. Assessing the EUC Risk
-Standard EUCs carry manual-error risk, poor data lineage, and weak auditability. The design mitigates these:
-*   **API gateway:** a chokepoint for PII-egress control and audit trails.
-*   **AI service:** typed request/response validation with output guardrails (refusal / length checks).
-*   **Document service:** finalization is human-initiated, and each record carries a reference to native revision history for provenance.
-*   **Bounded change by design:** the model produces content, not actions; write-scope and context selection are enforced in code rather than trusted to the model, so change and exposure stay bounded.
-
-## 3. Governing the EUC — control-pattern uplift
-This proof-of-concept demonstrates EUC **control-pattern uplift** via AI-driven transformation: it moves heavy processing to a governed backend and enforces error governance, while keeping the familiar grid for end users. It is a complement to migration, not a substitute: for critical, stable processes, migration to a robust IT solution remains the right endpoint, and because the governed records live in the backend, this design keeps that migration path open.
-
-## 4. Known limitations & next controls
-This is a proof-of-concept; its controls are first-line, with hardening planned. Stated plainly so the gaps are owned, not hidden:
-
-*   **Execution path (ungated `doPost` write):** the PoC exposes both a human-triggered and a programmatic execution path to the *same* cell-write logic. The interactive path (`onGuiIconClick` → `processHitlAiBatch`) runs container-bound **as the active user**, so its writes obey that user's own Workspace cell/sheet protection. The programmatic path — the Apps Script `doPost(e)` web-app endpoint in `apps/google-sheets-ui/plugin_hitl_ai.js` — routes to the identical `processHitlAiBatch` write path and performs **no authentication on the payload** (it validates only that `sheet`/`range` are present). This endpoint was **actually deployed** as an Apps Script web app (a live `/exec` URL existed under its associated GCP project), with its downstream calls routed to the locally-hosted API gateway over the ngrok tunnel (see *Gateway exposure* below). So this was a **live, unauthenticated write path**, not a latent one — the ungoverned-AI-output risk this PoC is about, on the one path where human-in-the-loop is *intended* but not *enforced*. The residual blast radius depends on the deployment's access and execute-as settings (who may invoke it, and whose identity the writes run as), which should be recorded explicitly. Planned: retire or gate the programmatic path (caller authentication + human confirmation) so human-in-the-loop is a guaranteed property with no autonomous trigger.
-*   **Gateway exposure:** the reference deployment fronts the API gateway over a public dev tunnel with no service-level authentication — a development convenience, not a production posture. The gateway enforces PII-egress and audit controls, but does not yet authenticate its callers, so those controls sit on an open boundary. Planned: caller authentication at the gateway (API key / mTLS) plus network egress restriction, so the chokepoint controls sit behind an authenticated perimeter.
-*   **PII egress:** first-line regex on structured identifiers; fails open on a parse error. Planned: free-text DLP / NER and fail-closed handling.
-*   **Attribution:** reference-based — the export stamps a Drive revision ID + timestamp that resolves to native revision history; the finalizer's identity is captured in an application log, not the artifact. Planned: propagate the finalizing user into an append-only sign-off record and verify identity at the service (not trust the gateway assertion).
-*   **Records:** append-only and attributed, not signed or hashed. Planned: tamper-evidence (signing / hashing) if a DPO assessment requires it.
-
-
-## 5. Control Matrix (Artifact & Lineage Proofs)
+## 1. Control Matrix (Artifact & Lineage Proofs)
 
 ### Status Definitions
 
@@ -60,5 +35,27 @@ This is a proof-of-concept; its controls are first-line, with hardening planned.
 | **5** | **Error Governance & Integrity** | Standardize exception handling; prevent EUCs from swallowing errors. | 〇 | **Schema:** `specs/error_codes.yaml`<br>**Artifact:** [`specs/validate_error_codes.py.load_spec()[20]`](https://github.com/VincentChong123/euc-spreadsheet-uplift/blob/main/specs/validate_error_codes.py#L20)<br>**Lineage Proof:** Downstream systems receive standardized `__ERROR_*__` keys. | *Low.* Exception handling is normalized. |
 | **6** | **Execution & Access Control** | Ensure AI operations require explicit human oversight and authentication. | ✕ | **Artifact:** [`apps/google-sheets-ui/plugin_hitl_ai.js.doPost()[411]`](https://github.com/VincentChong123/euc-spreadsheet-uplift/blob/main/apps/google-sheets-ui/plugin_hitl_ai.js#L411)<br>**Func Graph (Failure):** The `doPost(e)` path executes without payload authentication, creating an autonomous write path. | *High.* Must retire or gate the programmatic path with API keys / mTLS to guarantee human-in-the-loop. |
 | **7** | **Data Ownership & Accountability** | Define clear ownership boundaries between business users (EUC) and IT (Backend). | - | *N/A (Business Process)* - The architecture supports separation, but policies must dictate who owns the AI prompt vs. the gateway logic. | *Medium.* Requires organizational alignment and formal RACI matrix documentation. |
+
+---
+
+## 2. Identifying the EUC
+Keeps Google Sheets as the UI to reduce user friction, shifting complex processing to a governed backend.
+
+## 3. Assessing the EUC Risk
+Standard EUC risks (manual errors, poor lineage, weak auditability) are mitigated via:
+*   **API Gateway:** Central chokepoint for PII controls and audit logs.
+*   **AI Service:** Typed validation and output guardrails.
+*   **Document Service:** Human-initiated finalization with native revision provenance.
+*   **Bounded Change:** AI produces content, not actions. Write-scope is strictly code-enforced.
+
+## 4. Governing the EUC (Control-Pattern Uplift)
+Demonstrates **control-pattern uplift** by moving heavy processing to a governed backend. Complements, rather than replaces, full IT migration by keeping structured records migration-ready.
+
+## 5. Known Limitations & Next Controls
+*   **Execution Path:** Currently exposes an unauthenticated programmatic write path. *Fix:* Require API keys/mTLS to enforce human-in-the-loop.
+*   **Gateway Exposure:** Public dev tunnel lacking service-level authentication. *Fix:* Restrict network egress and add caller authentication.
+*   **PII Egress:** Regex-based, fails open. *Fix:* Implement DLP/NER and fail-closed logic.
+*   **Attribution:** Log-based identity tracking. *Fix:* Propagate identity into signed artifact records.
+*   **Records:** Append-only. *Fix:* Add tamper-evident hashing/signing.
 
 [pinned-version]: https://github.com/VincentChong123/euc-spreadsheet-uplift/tree/b9fdc90d0432fe09c1a0cbb8f0fd2bc6e54abaee
