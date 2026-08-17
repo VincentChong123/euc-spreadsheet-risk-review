@@ -26,3 +26,6 @@ site
 
 # tmp
 /__tmp__
+
+# obsidian
+/.obsidian

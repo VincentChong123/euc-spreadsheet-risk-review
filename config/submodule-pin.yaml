@@ -13,8 +13,7 @@
 submodule: euc-spreadsheet-uplift
 repo: https://github.com/VincentChong123/euc-spreadsheet-uplift
 
-#commit c5b7212f6f0a445e9f1d01c65b910d738b1c5d93 (HEAD -> main, tag: v1.3.0)
-git_tagged_ver: v1.3.0
-git_tagged_ver_commit_hash: c5b7212f6f0a445e9f1d01c65b910d738b1c5d93
+git_tagged_ver_commit_hash: b86f32924e211541940e046535c372e77ed7feb0
 # Exact link copied from github.com (Tree view at the pinned commit):
-git_tagged_ver_url: https://github.com/VincentChong123/euc-spreadsheet-uplift/tree/c5b7212f6f0a445e9f1d01c65b910d738b1c5d93
+git_tagged_ver_url: https://github.com/VincentChong123/euc-spreadsheet-uplift/tree/b86f32924e211541940e046535c372e77ed7feb0
+git_tagged_ver: v1.3.1

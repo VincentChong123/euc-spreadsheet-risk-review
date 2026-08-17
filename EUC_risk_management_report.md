@@ -2,19 +2,22 @@
 
 **Subject:** Governance self-review of the `euc-spreadsheet-uplift` proof-of-concept (EUC control-pattern uplift) <sup>[1](#disclaimer)</sup>
 
-**Coder version under review**: v1.3.0 (Commit: [`c5b7212`]())
+**Coder version under review**: v1.3.1 (Commit: [`b86f329`](https://github.com/VincentChong123/euc-spreadsheet-uplift/tree/b86f32924e211541940e046535c372e77ed7feb0))
 
 ---
 
-## Executive Summary
+<summary><h2>Executive Summary</h2></summary>
 
 The `euc-spreadsheet-uplift` proof-of-concept lets financial users delegate tasks from Google Sheets to a governed microservice backend, with the prompt authored in the cell note and every run written to an append-only audit record. It is a **control-pattern uplift** approach to EUC risk: keep the familiar grid, move the risk surface behind a governed gateway, and keep the records migration-ready.
 
 ---
 
-## 1. Control Matrix (Artifact & Lineage Proofs)
+<summary><h2>1. Control Matrix (Artifact & Lineage Proofs)</h2></summary>
 
 ### Status Definitions
+
+<details open> <summary></summary>
+
 
 | Symbol | Status | Details |
 |:---:|:---|:---|
@@ -22,7 +25,12 @@ The `euc-spreadsheet-uplift` proof-of-concept lets financial users delegate task
 | ✕ | **Failed (Gap)** | Known control gap explicitly identified in the current architecture. |
 | - | **TBC (To Be Confirmed)** | Control effectiveness requires further testing or business process alignment (Not fully proven by code alone). |
 
+</details>
+
 ### Control Matrix
+
+<details open> <summary></summary>
+
 
 | # | EUC Principle | Control Objective | Check Result | Artifact / Lineage Proof (Code & Schema) | Residual Risk / Next Steps |
 |:---|:---|:---|:---|:---|:---|
@@ -34,29 +42,44 @@ The `euc-spreadsheet-uplift` proof-of-concept lets financial users delegate task
 | **6** | **Execution & Access Control** | Ensure AI operations require explicit human oversight and authentication. | ✕ | **Artifact:** [`apps/google-sheets-ui/plugin_hitl_ai.js.doPost()[411]`](./euc-spreadsheet-uplift/apps/google-sheets-ui/plugin_hitl_ai.js#L411)<br>**Func Graph (Failure):** The `doPost(e)` path executes without payload authentication, creating an autonomous write path. | *High.* Must retire or gate the programmatic path with API keys / mTLS to guarantee human-in-the-loop. |
 | **7** | **Data Ownership & Accountability** | Define clear ownership boundaries between business users (EUC) and IT (Backend). | - | *N/A (Business Process)* - The architecture supports separation, but policies must dictate who owns the AI prompt vs. the gateway logic. | *Unknown.* Requires organizational alignment and formal RACI matrix documentation. |
 
+</details>
+
 ---
 
-## 2. Identifying the EUC
+<summary><h2>2. Identifying the EUC</h2></summary>
+
 Keeps Google Sheets as the UI to reduce user friction, shifting complex processing to a governed backend.
 
-## 3. Assessing the EUC Risk
+<summary><h2>3. Assessing the EUC Risk</h2></summary>
+
+<details> <summary></summary>
+
 Standard EUC risks (manual errors, poor lineage, weak auditability) are mitigated via:
 *   **API Gateway:** Central chokepoint for PII controls and audit logs.
 *   **AI Service:** Typed validation and output guardrails.
 *   **Document Service:** Human-initiated finalization with native revision provenance.
 *   **Bounded Change:** AI produces content, not actions. Write-scope is strictly code-enforced.
 
-## 4. Governing the EUC (Control-Pattern Uplift)
+</details>
+
+<summary><h2>4. Governing the EUC (Control-Pattern Uplift)</h2></summary>
+
 Demonstrates **control-pattern uplift** by moving heavy processing to a governed backend. Complements, rather than replaces, full IT migration by keeping structured records migration-ready.
 
-## 5. Known Limitations & Next Controls
+<summary><h2>5. Known Limitations & Next Controls</h2></summary>
+
+<details open> <summary></summary>
+
 *   **Execution Path:** Currently exposes an unauthenticated programmatic write path. *Fix:* Require API keys/mTLS to enforce human-in-the-loop.
 *   **Gateway Exposure:** Public dev tunnel lacking service-level authentication. *Fix:* Restrict network egress and add caller authentication.
 *   **PII Egress:** Regex-based, fails open. *Fix:* Implement DLP/NER and fail-closed logic.
 *   **Attribution:** Log-based identity tracking. *Fix:* Propagate identity into signed artifact records.
 *   **Records:** Append-only. *Fix:* Add tamper-evident hashing/signing.
 
+</details>
+
 ---
 
 <a id="disclaimer"></a>
+
 **[1]** *Illustrative draft. This is a technical self-assessment of a personal proof-of-concept. The controls (immutability, provenance, bounded change) were designed around secure engineering principles, rather than a formal enterprise risk framework. It is not an official independent audit.*

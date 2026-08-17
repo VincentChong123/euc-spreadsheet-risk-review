@@ -24,7 +24,7 @@ set -euo pipefail
 # Run from the repo root regardless of where the hook invokes us.
 cd "$(git rev-parse --show-toplevel)"
 
-PIN_FILE="submodule-pin.yaml"
+PIN_FILE="config/submodule-pin.yaml"
 FILES=("README.md" "EUC_risk_management_report.md")
 
 [[ -f "$PIN_FILE" ]] || { echo "sync-submodule-pin: $PIN_FILE not found" >&2; exit 1; }
