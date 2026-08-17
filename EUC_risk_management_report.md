@@ -1,14 +1,13 @@
 # EUC Governance Self-Review: "Governed AI Assistant" (euc-spreadsheet-uplift)
 
-**From:** Self-review draft
-**Date:** July 30, 2026
-**Subject:** Governance self-review of the `euc-spreadsheet-uplift` proof-of-concept (EUC control-pattern uplift)
+**Subject:** Governance self-review of the `euc-spreadsheet-uplift` proof-of-concept (EUC control-pattern uplift) <sup>[1](#disclaimer)</sup>
 
-> *Illustrative draft. This is a self-review of a personal proof-of-concept. The controls were originally built from engineering instinct (immutability, provenance, bounded change). It is not an official second-line audit.*
+**Coder version under review**: v1.3.0 (Commit: [`c5b7212`]())
 
+[sss][src]
 ---
 
-## Executive Summary (1-Minute Read)
+## Executive Summary
 
 The `euc-spreadsheet-uplift` proof-of-concept lets financial users delegate tasks from Google Sheets to a governed microservice backend, with the prompt authored in the cell note and every run written to an append-only audit record. It is a **control-pattern uplift** approach to EUC risk: keep the familiar grid, move the risk surface behind a governed gateway, and keep the records migration-ready.
 
@@ -28,9 +27,9 @@ The `euc-spreadsheet-uplift` proof-of-concept lets financial users delegate task
 
 | # | EUC Principle | Control Objective | Check Result | Artifact / Lineage Proof (Code & Schema) | Residual Risk / Next Steps |
 |:---|:---|:---|:---|:---|:---|
-| **1** | **Data Architecture & Schema** | Ensure a single source of truth for data structures between EUC and backend. | 〇 | **Schema Version:** `specs/ba_business_schema.csv` (v1→v3 evolution tracked).<br>**Artifact:** `specs/google-sheets-api-gateway-contract.yaml`<br>**Lineage Proof:** [`apps/google-sheets-ui/sync_spec_yaml_note_schema.py.generate_js_from_yaml()[8]`](https://github.com/VincentChong123/euc-spreadsheet-uplift/blob/main/apps/google-sheets-ui/sync_spec_yaml_note_schema.py#L8) | *Low.* Scheme changes require developer deployment. |
+| **1** | **Data Architecture & Schema** | Ensure a single source of truth for data structures between EUC and backend. | - | **Schema Version:** `specs/backlog/schema_version/ba_business_schema.csv` (v1→v3 evolution tracked).<br>**Artifact:** `specs/google-sheets-api-gateway-contract.yaml`<br>**Lineage Proof:** `apps/google-sheets-ui/sync_spec_yaml_note_schema.py.generate_js_from_yaml()[8]`[line]([src]/apps/google-sheets-ui/sync_spec_yaml_note_schema.py#L8) | *Medium.* The backlog schema CSV is not programmatically enforced against the YAML contract. CI/CD validation required to prevent schema drift. |
 | **2** | **Data Lineage & Provenance** | AI outputs must be traceable back to the specific run, prompt, and attempt. | 〇 | **Schema:** `specs/prompt-records-schema.yaml`<br>**Lineage Proof:** [`apps/ai_service/app/request_context.py.bind_request()[22]`](https://github.com/VincentChong123/euc-spreadsheet-uplift/blob/main/apps/ai_service/app/request_context.py#L22) enforces `request_id → run_id → attempt` provenance.<br>**Func Graph:** [`apps/google-sheets-ui/plugin_hitl_ai.js.processHitlAiBatch()[124]`](https://github.com/VincentChong123/euc-spreadsheet-uplift/blob/main/apps/google-sheets-ui/plugin_hitl_ai.js#L124) → API Gateway → AI Service. | *Medium.* Attribution currently relies on app logs; needs cryptographic signing for full non-repudiation. |
-| **3** | **PII Egress & Security** | Prevent sensitive data from leaking from the EUC grid to external LLMs. | - | **Artifact:** `specs/ba_pii_rules_spec.csv`<br>**Func Graph:** [`apps/api_gateway/middleware/egressPiiGuardrail.mjs.egressPiiGuardrail()[61]`](https://github.com/VincentChong123/euc-spreadsheet-uplift/blob/main/apps/api_gateway/middleware/egressPiiGuardrail.mjs#L61) intercepts payload before LLM execution. | *Medium/High.* First-line regex redaction works for structured data but fails open on parse errors. Needs DLP/NER for free-text. |
+| **3** | **PII Egress & Security** | Prevent sensitive data from leaking from the EUC grid to external LLMs. | - | **Artifact:** `specs/backlog/policies/ba_pii_rules_spec.csv`<br>**Func Graph:** [`apps/api_gateway/middleware/egressPiiGuardrail.mjs.egressPiiGuardrail()[61]`](https://github.com/VincentChong123/euc-spreadsheet-uplift/blob/main/apps/api_gateway/middleware/egressPiiGuardrail.mjs#L61) intercepts payload before LLM execution. | *Medium/High.* Initial regex redaction works for structured data but fails open on parse errors. Needs DLP/NER for free-text. |
 | **4** | **Model Guardrails (AI Governance)** | Prevent AI hallucinations or out-of-bounds actions. | 〇 | **Schema:** `specs/guardrail.yaml`<br>**Lineage Proof:** [`apps/ai_service/app/guardrails.py.check_output()[31]`](https://github.com/VincentChong123/euc-spreadsheet-uplift/blob/main/apps/ai_service/app/guardrails.py#L31) intercepts and validates boundaries before returning to the EUC. | *Low.* Output boundaries strictly typed. |
 | **5** | **Error Governance & Integrity** | Standardize exception handling; prevent EUCs from swallowing errors. | 〇 | **Schema:** `specs/error_codes.yaml`<br>**Artifact:** [`specs/validate_error_codes.py.load_spec()[20]`](https://github.com/VincentChong123/euc-spreadsheet-uplift/blob/main/specs/validate_error_codes.py#L20)<br>**Lineage Proof:** Downstream systems receive standardized `__ERROR_*__` keys. | *Low.* Exception handling is normalized. |
 | **6** | **Execution & Access Control** | Ensure AI operations require explicit human oversight and authentication. | ✕ | **Artifact:** [`apps/google-sheets-ui/plugin_hitl_ai.js.doPost()[411]`](https://github.com/VincentChong123/euc-spreadsheet-uplift/blob/main/apps/google-sheets-ui/plugin_hitl_ai.js#L411)<br>**Func Graph (Failure):** The `doPost(e)` path executes without payload authentication, creating an autonomous write path. | *High.* Must retire or gate the programmatic path with API keys / mTLS to guarantee human-in-the-loop. |
@@ -58,4 +57,10 @@ Demonstrates **control-pattern uplift** by moving heavy processing to a governed
 *   **Attribution:** Log-based identity tracking. *Fix:* Propagate identity into signed artifact records.
 *   **Records:** Append-only. *Fix:* Add tamper-evident hashing/signing.
 
-[pinned-version]: https://github.com/VincentChong123/euc-spreadsheet-uplift/tree/b9fdc90d0432fe09c1a0cbb8f0fd2bc6e54abaee
+---
+
+<a id="disclaimer"></a>
+**[1]** *Illustrative draft. This is a technical self-assessment of a personal proof-of-concept. The controls (immutability, provenance, bounded change) were designed around secure engineering principles, rather than a formal enterprise risk framework. It is not an official independent audit.*
+
+
+[src]: https://github.com/VincentChong123/euc-spreadsheet-uplift/tree/c5b7212f6f0a445e9f1d01c65b910d738b1c5d93

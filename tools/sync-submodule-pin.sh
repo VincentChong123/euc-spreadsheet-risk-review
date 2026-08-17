@@ -97,6 +97,12 @@ for f in "${FILES[@]}"; do
   LABEL="$label" perl -0pi -e \
     's{<!-- pin -->.*?<!-- /pin -->}{"<!-- pin -->" . $ENV{LABEL} . "<!-- /pin -->"}gse' "$f"
 
+  # Update "**Version under review**: <tag> (Commit: [`<short>`]..."
+  UPPER_TAG=""
+  [[ -n "$TAG" ]] && UPPER_TAG="$(echo "$TAG" | sed 's/^v/V/')"
+  UPPER_TAG="$UPPER_TAG" SHORT="$SHORT" perl -0pi -e \
+    's{\*\*Version under review\*\*:.*?\(\s*Commit:\s*\[`[0-9a-f]+`\]}{"**Version under review**: " . ($ENV{UPPER_TAG} ? $ENV{UPPER_TAG} . " " : "") . "(Commit: [`" . $ENV{SHORT} . "`]" }gse' "$f"
+
   # Update the text inside [vX.Y.Z][pinned-version]
   LINK_LABEL="${TAG:-$SHORT}"
   LINK_LABEL="$LINK_LABEL" perl -0pi -e \

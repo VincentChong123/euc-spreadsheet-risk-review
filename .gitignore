@@ -23,3 +23,6 @@ node_modules/
 
 # mkdoc
 site
+
+# tmp
+/__tmp__
