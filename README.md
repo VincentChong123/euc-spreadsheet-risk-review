@@ -13,9 +13,6 @@ flowchart LR
     Contracts --> Devs
     Devs --> RiskReview
 
-    click Contracts "https://github.com/VincentChong123/euc-spreadsheet-uplift/blob/495a8b00054e31e8776dc4ece6bfba0e8f901dac//specs/README.md" "View Contracts"
-    click Devs "https://github.com/VincentChong123/euc-spreadsheet-uplift/blob/495a8b00054e31e8776dc4ece6bfba0e8f901dac//README.md" "View Engineering Repository"
-    click RiskReview "./EUC_risk_management_report.md" "View Risk Report"
 ```
 
 ## Key Documents
