@@ -13,15 +13,15 @@ flowchart LR
     Contracts --> Devs
     Devs --> RiskReview
 
-    click Contracts "./euc-spreadsheet-uplift/specs/README.md" "View Contracts"
-    click Devs "./euc-spreadsheet-uplift/README.md" "View Engineering Repository"
+    click Contracts "https://github.com/VincentChong123/euc-spreadsheet-uplift/blob/495a8b00054e31e8776dc4ece6bfba0e8f901dac//specs/README.md" "View Contracts"
+    click Devs "https://github.com/VincentChong123/euc-spreadsheet-uplift/blob/495a8b00054e31e8776dc4ece6bfba0e8f901dac//README.md" "View Engineering Repository"
     click RiskReview "./EUC_risk_management_report.md" "View Risk Report"
 ```
 
 ## Key Documents
 
-* **[Contracts](./euc-spreadsheet-uplift/specs/README.md)**: Specifications and guardrails for the system.
-* **[Devs](https://github.com/VincentChong123/euc-spreadsheet-uplift)**: The underlying Google Sheets UI, API Gateway, and AI Service codebase.
+* **[Contracts](https://github.com/VincentChong123/euc-spreadsheet-uplift/blob/495a8b00054e31e8776dc4ece6bfba0e8f901dac//specs/README.md)**: Specifications and guardrails for the system.
+* **[Devs](https://github.com/VincentChong123/euc-spreadsheet-uplift/blob/495a8b00054e31e8776dc4ece6bfba0e8f901dac/)**: The underlying Google Sheets UI, API Gateway, and AI Service codebase.
 * **[Risk Review](./EUC_risk_management_report.md)**: The technical control matrix detailing execution paths, data lineage, and PII redaction.
 
 ---
